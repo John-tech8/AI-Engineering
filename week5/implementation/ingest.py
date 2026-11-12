@@ -1,3 +1,4 @@
+#import Statements
 import os
 import glob
 from pathlib import Path
@@ -6,22 +7,26 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_openai import OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 
-
+#loading Hf key
 from dotenv import load_dotenv
 
-MODEL = "gpt-4.1-nano"
+#Selecting the model
+MODEL = "ollama/llama3.2:latest"
 
+#Database Name
 DB_NAME = str(Path(__file__).parent.parent / "vector_db")
 KNOWLEDGE_BASE = str(Path(__file__).parent.parent / "knowledge-base")
 
-# embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+#selecting the encoding model
+embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 load_dotenv(override=True)
 
-embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
+#embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 
-
+#fetching the documents with RecursiveCharacterTextSplitter
 def fetch_documents():
     folders = glob.glob(str(Path(KNOWLEDGE_BASE) / "*"))
     documents = []
@@ -36,13 +41,13 @@ def fetch_documents():
             documents.append(doc)
     return documents
 
-
+#creating the chunks
 def create_chunks(documents):
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=200)
     chunks = text_splitter.split_documents(documents)
     return chunks
 
-
+#creating the embeddings
 def create_embeddings(chunks):
     if os.path.exists(DB_NAME):
         Chroma(persist_directory=DB_NAME, embedding_function=embeddings).delete_collection()

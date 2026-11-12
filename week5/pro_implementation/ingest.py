@@ -9,9 +9,10 @@ from multiprocessing import Pool
 from tenacity import retry, wait_exponential
 
 
+
 load_dotenv(override=True)
 
-MODEL = "openai/gpt-4.1-nano"
+MODEL = "llama3.2:latest"
 
 DB_NAME = str(Path(__file__).parent.parent / "preprocessed_db")
 collection_name = "docs"
